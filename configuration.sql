@@ -1,11 +1,11 @@
 CREATE TABLE Gcash(
     ID INTEGER primary key,
-    Phone # TEXT,
+    Phone# TEXT,
     Date TEXT,
     Name TEXT,
     Transaction_type TEXT,
     Amount INTEGER,
     Charge INTEGER,
-    Wallet INTEGER,
+    Wallet INTEGER, 
     Cash INTEGER
 );
