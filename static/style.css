@@ -28,3 +28,17 @@ table { width: 100%; border-collapse: collapse; white-space: nowrap; }
 th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
 td form { display: inline; }
 .delete { background: none; border: 0; color: var(--red); }
+.login { max-width: 360px; margin-top: 15vh; }
+.login form { display: grid; gap: 10px; }
+header button { border-color: white; }
+
+/* Phones: each record becomes a card */
+@media (max-width: 700px) {
+  input, select, button { font-size: 16px; min-height: 44px; }
+  tr:first-child { display: none; }
+  table, tbody, tr, td { display: block; white-space: normal; }
+  tr { padding: 8px 0; border-bottom: 8px solid var(--page); }
+  td { border: 0; padding: 4px 12px; }
+  td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; }
+}
+[hidden] { display: none !important; }

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GCash Records</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1>GCash Records</h1>
+  <dl>
+    <div><dt>GCash</dt><dd>₱{{ latest.Wallet if latest else 0 }}</dd></div>
+    <div><dt>Cash on hand</dt><dd>₱{{ latest.Cash if latest else 0 }}</dd></div>
+  </dl>
+  <form method="post" action="/logout"><input type="hidden" name="token" value="{{ session.token }}"><button>Log out</button></form>
+</header>
+<main>
+  <section>
+    <h2>{{ "Edit record %s" % old.ID if old else "Add record" }}</h2>
+    <form class="entry" method="post" action="/save"{% if not old %} data-wallet="{{ latest.Wallet or 0 if latest else 0 }}" data-cash="{{ latest.Cash or 0 if latest else 0 }}"{% endif %}>
+      <input type="hidden" name="token" value="{{ session.token }}">
+      <input type="hidden" name="ID" value="{{ old.ID if old }}">
+      <label>Phone <input name="Phone" required value="{{ old.Phone if old }}"></label>
+      <label>Date <input name="Date" type="date" required value="{{ old.Date if old else now.strftime('%Y-%m-%d') }}"></label>
+      <label>Time <input name="Time" type="time" value="{{ (old.Time or '') if old else now.strftime('%H:%M') }}"></label>
+      <label>Name <input name="Name" required value="{{ old.Name if old }}"></label>
+      <label>Type <select name="Transaction_type">{% for t in types %}
+        <option {{ "selected" if old and old.Transaction_type == t }}>{{ t }}</option>{% endfor %}</select></label>
+      {% for f in ["Amount", "Charge", "Wallet", "Cash"] %}
+      <label>{{ f }} <input name="{{ f }}" type="number" min="0" required value="{{ old[f] if old }}"></label>
+      {% endfor %}
+      {% if not old %}<label><span><input type="checkbox" id="chargeCash" checked> Charge is paid in cash</span></label>
+      <p>Wallet (GCash) and Cash fill in by themselves. You can change them. For money from elsewhere, choose Adjustment and type what you have now.</p>{% endif %}
+      <div><button>Save record</button> {% if old %}<a href="/">Cancel</a>{% endif %}</div>
+    </form>
+  </section>
+
+  <section class="summary">
+    {% for s in summary %}
+    <p><span>{{ s.Transaction_type }} ({{ s.n }})</span><strong>₱{{ s.amount }}</strong>Charges ₱{{ s.charge }}</p>
+    {% endfor %}
+  </section>
+
+  <section>
+    <h2>Records</h2>
+    <form class="filters">
+      <input name="q" placeholder="Name or phone" value="{{ request.args.q }}">
+      <select name="type"><option value="">All types</option>{% for t in types %}
+        <option {{ "selected" if request.args.type == t }}>{{ t }}</option>{% endfor %}</select>
+      <select name="sort">{% for s in ["Date", "Amount"] %}
+        <option value="{{ s }}" {{ "selected" if request.args.sort == s }}>Sort by {{ s|lower }}</option>{% endfor %}</select>
+      <select name="order">{% for value, label in [("DESC", "High to low"), ("ASC", "Low to high")] %}
+        <option value="{{ value }}" {{ "selected" if request.args.order == value }}>{{ label }}</option>{% endfor %}</select>
+      <button>Apply</button> <a href="/">Clear</a>
+    </form>
+    <div class="scroll"><table>
+      <tr><th>ID</th>{% for f in fields %}<th>{{ f.replace("Transaction_type", "Type") }}</th>{% endfor %}<th></th></tr>
+      {% for r in rows %}
+      <tr><td data-label="ID">{{ r.ID }}</td>{% for f in fields %}<td data-label="{{ f.replace("Transaction_type", "Type") }}">{{ r[f] if r[f] is not none else "" }}</td>{% endfor %}
+        <td><a href="/?edit={{ r.ID }}">Edit</a>
+          <form method="post" action="/delete/{{ r.ID }}" data-confirm="Delete record {{ r.ID }}?"><input type="hidden" name="token" value="{{ session.token }}"><button class="delete">Delete</button></form></td></tr>
+      {% else %}
+      <tr><td colspan="11">No records found. Add one above, or clear the filters.</td></tr>
+      {% endfor %}
+    </table></div>
+  </section>
+</main>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
