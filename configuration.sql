@@ -11,3 +11,11 @@ CREATE TABLE Gcash(
     Wallet INTEGER,
     Cash INTEGER
 );
+
+INSERT INTO Gcash(
+    ID, Phone, Date, Name, Transaction_type,
+    Amount, Charge, Wallet, Cash
+)
+VALUES (
+    1, '09653199439', '12/27/26', 'Rinnie', 'Cash-out', 0000, 0000, 0000, 0000 
+)
